@@ -118,6 +118,12 @@ target = "en"
 
 以前のバージョンの設定とモデルも引き続き使えます。新しい場所に移す方法は[開発者向けドキュメント（英語）](docs/development.md#older-locations)にあります。
 
+## Special Thanks
+
+airsubがお使いのPCでリアルタイムに文字起こしできるのは、[tinyasr](https://github.com/dkaraush/tinyasr)のおかげです。音声認識エンジンとモデルを公開してくださった[Dmytro Karaush](https://github.com/dkaraush)さんと開発に携わった皆さんに感謝します。
+
+人が話している区間を検出する[Silero VAD](https://github.com/snakers4/silero-vad)を開発したSilero Teamにも感謝します。
+
 ## ライセンス
 
 [GPL-3.0-or-later](LICENSE)で配布しており、いかなる保証もありません。収益化した配信でも使えます。モデルや外部コンポーネントの出典は[NOTICE.md（韓国語）](NOTICE.md)、再配布の方法は[配布ガイド（英語）](DISTRIBUTING.md)を参照してください。

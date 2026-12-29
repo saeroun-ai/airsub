@@ -118,6 +118,12 @@ airsub는 마이크 음성을 외부로 보내지 않습니다. 번역을 끄면
 
 이전 버전의 설정과 모델도 계속 쓸 수 있습니다. 새 위치로 옮기는 방법은 [개발 문서(영어)](docs/development.md#older-locations)에 있습니다.
 
+## Special Thanks
+
+airsub가 내 컴퓨터에서 실시간으로 음성을 받아쓸 수 있는 건 [tinyasr](https://github.com/dkaraush/tinyasr) 덕분입니다. 음성 인식 엔진과 모델을 공개해 주신 [Dmytro Karaush](https://github.com/dkaraush) 님과 기여자 여러분께 감사드립니다.
+
+말소리가 있는 구간을 찾아주는 [Silero VAD](https://github.com/snakers4/silero-vad)를 개발한 Silero Team에도 감사드립니다.
+
 ## 라이선스
 
 [GPL-3.0-or-later](LICENSE)로 배포하며 어떠한 보증도 제공하지 않습니다. 수익을 내는 방송에도 쓸 수 있습니다. 모델과 외부 구성 요소의 출처는 [NOTICE.md](NOTICE.md)에, 재배포 방법은 [배포 안내(영어)](DISTRIBUTING.md)에 있습니다.

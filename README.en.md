@@ -118,6 +118,12 @@ airsub keeps microphone audio on your computer. With translation off, airsub use
 
 Settings and models from older versions still work. The [development guide](docs/development.md#older-locations) explains how to move them to the new location.
 
+## Special Thanks
+
+Thanks to [Dmytro Karaush](https://github.com/dkaraush) and the [tinyasr](https://github.com/dkaraush/tinyasr) contributors for sharing their speech recognition engine and models. They let airsub transcribe speech in real time on your computer.
+
+Thanks also to the Silero Team for [Silero VAD](https://github.com/snakers4/silero-vad), which helps airsub detect when someone is speaking.
+
 ## License
 
 airsub is licensed under [GPL-3.0-or-later](LICENSE) and comes with no warranty. You may use it for monetized streams. See [NOTICE.md](NOTICE.md) (in Korean) for the origin of the models and third-party components, and the [distribution guide](DISTRIBUTING.md) if you want to redistribute it.

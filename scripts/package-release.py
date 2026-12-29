@@ -46,6 +46,7 @@ SOURCES = (  # Each has to match something.
     "docs/camera-linux.md",
     "docs/camera-macos.md",
     "docs/camera-windows.md",
+    "docs/development.md",
     "native/macos/Cargo.toml",
     "native/macos/Cargo.lock",
     "native/macos/*.py",
@@ -340,7 +341,7 @@ from the same place as this binary:
   {source.name}
   SHA-256: {sha256(source)}
 
-Rebuild / 다시 빌드하기 (offline; system packages are listed in README.md):
+Rebuild offline (system packages are listed in docs/development.md):
 
   tar -xzf {source.name}
   cd {folder}

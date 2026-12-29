@@ -1,157 +1,183 @@
-# Windows 가상 카메라
+# Windows virtual camera
 
-airsub의 가상 카메라는 `airsub_camera.dll` 하나입니다. 관리자 권한으로 한 번 설치하면 브라우저, 화상 회의 앱, OBS에서 **AirSub Camera**를 고를 수 있습니다. 브라우저 설정을 바꾸거나 OBS, ffmpeg, 다른 가상 카메라를 설치할 필요는 없습니다.
+The airsub virtual camera on Windows is a single file, `airsub_camera.dll`. Install it once as an administrator, and browsers, meeting apps and OBS can select **AirSub Camera**. You do not need to change browser settings or install OBS, ffmpeg or another virtual camera.
 
-DLL에는 두 가지 방식이 들어 있고, Windows 버전에 맞는 것을 씁니다.
+The DLL contains two implementations. Which one is used depends on the Windows version.
 
 | | Windows 11 | Windows 10 |
 | --- | --- | --- |
-| 방식 | Media Foundation 가상 카메라 | DirectShow 필터 |
-| `camera.output` | `auto` 또는 `mf` | `auto` 또는 `directshow` |
-| 카메라 목록에 보이는 때 | airsub가 카메라로 내보내는 동안만 | 항상. airsub가 꺼져 있으면 검은 화면 |
-| 보이는 이름 | `AirSub Camera`와 Windows가 붙이는 말 | `AirSub Camera` |
+| Implementation | Media Foundation virtual camera | DirectShow filter |
+| `camera.output` | `auto` or `mf` | `auto` or `directshow` |
+| When it appears in camera lists | Only while airsub is sending to the camera | Always, with a black picture when airsub is not running |
+| Displayed name | `AirSub Camera` followed by text that Windows adds | `AirSub Camera` |
 
-> **확인한 범위.** x64용 Windows 11(빌드 26100)과 Windows 10(빌드 19045)에 `install.ps1`로 설치하고, `airsub --demo --output camera`가 보내는 640×480, 30fps 시험 영상을 시험 프로그램으로 받았습니다.
->
-> - **Windows 11, Media Foundation.** 카메라 목록(`MFEnumDeviceSources`)에 이름이 `AirSub Camera`로 시작하는 장치가 하나 나왔습니다. NV12 영상을 1,471ms 동안 45장 받았고 45장 모두 내용이 바뀌었습니다. DirectShow에서도 같은 장치 하나만 보였고, 움직이는 YUY2 영상이 나왔습니다. airsub를 끝내자 두 목록에서 모두 사라졌습니다.
-> - **Windows 10, DirectShow.** 카메라 목록에 `AirSub Camera`가 하나 나왔고, 640×480 영상을 NV12, YUY2, RGB32로 받아 각각 움직이는 것을 확인했습니다. airsub를 끝낸 뒤에도 목록에 남았습니다.
-> - **Edge 159.** 임시 프로필에서 카메라 권한만 미리 허용하고 웹페이지의 `getUserMedia`로 확인했습니다. Windows 11의 Media Foundation 장치에서는 2.1초 동안 59장, Windows 10과 11의 DirectShow 필터에서는 각각 64장을 받았습니다. 세 경우 모두 640×480 영상이 계속 바뀌었습니다.
-> - **설치와 제거.** 두 PC에서 PowerShell 5.1로 `-Dll` 없이 설치했습니다. DLL과 같은 폴더에서 실행할 때와 다른 폴더에서 실행할 때 모두 통과했습니다. Windows 11에서는 `-DirectShow` 추가 설치도 확인했습니다. `uninstall.ps1` 실행 후 두 PC 모두 등록 정보와 DLL이 제거됐습니다.
-> - **아직 확인하지 않은 것.** 실제 웹캠 입력, Windows용 Chrome과 Firefox, OBS와 화상 회의 앱은 [확인할 항목](#실제-windows에서-확인할-항목)에 남아 있습니다.
+For other platforms, see [Linux](camera-linux.md) and [macOS](camera-macos.md).
 
-## 필요한 것
+## What has been tested
 
-- x64용 Windows 10 또는 11. Media Foundation 방식에는 Windows 11(빌드 22000 이상)이 필요합니다. ARM용 Windows는 확인하지 않았습니다.
-- 설치하고 지울 때만 관리자 권한. airsub는 일반 사용자로 실행합니다.
-- Windows N 에디션에서는 Windows 설정의 선택적 기능에서 **미디어 기능 팩**을 설치합니다. 화면 오버레이만 쓸 때는 필요 없습니다.
+The DLL was installed with `install.ps1` on x64 Windows 11 (build 26100) and Windows 10 (build 19045). A test program received the 640×480, 30 fps test video sent by `airsub --demo --output camera`.
 
-## 설치하고 지우기
+- With Media Foundation on Windows 11, the camera list (`MFEnumDeviceSources`) contained one device whose name starts with `AirSub Camera`. The test program received 45 NV12 frames in 1,471 ms, and the content changed in all 45. DirectShow also showed only that one device and delivered moving YUY2 video. When airsub quit, the device disappeared from both lists.
+- With DirectShow on Windows 10, the camera list contained one `AirSub Camera`. The test program received moving 640×480 video in each of NV12, YUY2 and RGB32. The device stayed in the list after airsub quit.
+- Edge 159 was tested through `getUserMedia` on a web page, using a temporary profile with only the camera permission granted in advance. It received 59 frames in 2.1 seconds from the Media Foundation device on Windows 11, and 64 frames from the DirectShow filter on each of Windows 10 and 11. In all three cases the 640×480 video kept changing.
+- Installation without `-Dll` was tested on both PCs with PowerShell 5.1. It passed both when run from the folder that contains the DLL and when run from another folder. Adding the filter with `-DirectShow` was also tested on Windows 11. After `uninstall.ps1`, the registration and the DLL were gone from both PCs.
 
-`airsub_camera.dll`, `install.ps1`, `uninstall.ps1`이 한 폴더에 있어야 합니다. Windows 배포 압축 파일에서는 `camera` 폴더에 있습니다. 배포 파일이 없다면 먼저 [빌드](#빌드하기)합니다. **관리자 권한으로 연** PowerShell에서 그 폴더로 이동해 실행합니다.
+Physical webcam input, Chrome and Firefox for Windows, OBS and meeting apps have not been tested. They remain in the [checklist](#checks-on-real-windows-machines).
+
+## Requirements
+
+- You need x64 Windows 10 or 11. The Media Foundation implementation requires Windows 11 (build 22000 or later). Windows on ARM has not been tested.
+- Administrator rights are needed only to install and uninstall. Run airsub as a regular user.
+- On Windows N editions, install the **Media Feature Pack** from the optional features in Windows Settings. It is not needed if you only use the screen overlay.
+
+## Install and uninstall
+
+Keep `airsub_camera.dll`, `install.ps1` and `uninstall.ps1` in the same folder. In the Windows release archive, they are in the `camera` folder. If you do not have a release archive, [build the DLL](#build-the-dll) first. Open PowerShell **as an administrator**, change to that folder and run the following command.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-`-ExecutionPolicy Bypass`는 이 명령에만 적용됩니다. 직접 빌드한 스크립트처럼 인터넷에서 받았다는 표시가 없는 파일은 `Bypass` 대신 더 엄격한 `RemoteSigned`로도 실행할 수 있습니다. 스크립트를 열어 내용을 먼저 확인해도 좋습니다. 하는 일은 두 가지입니다.
+`-ExecutionPolicy Bypass` applies only to this command. If a script is not marked as downloaded from the internet, as is the case for one you built yourself, the stricter `RemoteSigned` works in place of `Bypass`. You can open the script and review it before running it. It does two things.
 
-1. DLL을 `C:\Program Files\AirSub Camera`에 복사합니다. 관리자만 바꿀 수 있는 위치입니다.
-2. `regsvr32`로 등록합니다. Windows 11에서는 Media Foundation 방식만, Windows 10에서는 DirectShow 필터만 등록합니다. 등록은 이 컴퓨터의 모든 사용자에게 적용됩니다.
+1. It copies the DLL to `C:\Program Files\AirSub Camera`, a location that only administrators can modify.
+2. It registers the DLL with `regsvr32`. On Windows 11 it registers only the Media Foundation implementation, and on Windows 10 only the DirectShow filter. The registration applies to all users of the computer.
 
-새 버전으로 바꿀 때도 같은 명령을 씁니다. Windows 11에서 이전 버전의 DirectShow 필터를 쓰고 있었다면 이때 등록을 풉니다. 같은 이름의 검은 카메라가 하나 더 보이지 않게 하기 위해서입니다.
+Use the same command to update to a new version. If you were using the DirectShow filter from an earlier version on Windows 11, the update unregisters it. This prevents a second camera with the same name and a black picture from appearing.
 
-파일을 바꿀 수 없다고 나오면 airsub와 카메라를 쓰는 프로그램을 모두 닫고 다시 실행하세요. Windows 11에서는 Windows의 카메라 서비스가 DLL을 잠시 더 붙잡고 있을 수 있습니다. 그래도 안 되면 다시 시작한 뒤 설치합니다.
+If the script reports that it cannot replace a file, close airsub and every program that uses a camera, then run it again. On Windows 11, the Windows camera service may hold the DLL a little longer. If it still fails, restart Windows and then install.
 
-지울 때는 등록을 모두 풀고 복사한 파일을 지웁니다.
+To uninstall, run the following command. It removes all registrations and deletes the copied files.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\uninstall.ps1
 ```
 
-airsub는 스스로 설치하거나 등록하지 않고, 관리자 권한도 요청하지 않습니다. 설치하지 않고 카메라 출력을 켜면 실제 카메라를 열기 전에 오류로 알려 줍니다.
+airsub never installs or registers the camera itself and never asks for administrator rights. If you turn on camera output without installing the DLL, airsub reports an error before it opens the physical camera.
 
-## 사용하기
+## Use the camera
 
 ```powershell
-airsub --demo --output camera    # 실제 카메라 없이 시험 화면으로 확인
-airsub --list-cameras            # 실제 카메라의 이름
-airsub --output camera           # 카메라 영상에 자막을 입혀 내보내기
+airsub --demo --output camera    # check with a test picture, without a physical camera
+airsub --list-cameras            # names of the physical cameras
+airsub --output camera           # send the camera picture with subtitles
 ```
 
-OBS의 **비디오 캡처 장치**나 브라우저, 화상 회의의 카메라 설정에서 **AirSub Camera**를 고릅니다. Windows 11에서는 **airsub를 먼저 실행**해야 목록에 나타납니다. 이미 열려 있던 프로그램이 새 카메라를 찾지 못하면 그 프로그램을 다시 시작하거나 페이지를 새로 고칩니다.
+Select **AirSub Camera** in an OBS **Video Capture Device** source, or in the camera settings of your browser or meeting app. On Windows 11, **start airsub first**, or the camera will not be in the list. If a program that was already open does not find the new camera, restart the program or reload the page.
 
-- **권한.** Windows 11은 **설정 > 개인 정보 및 보안 > 카메라**, Windows 10은 **설정 > 개인 정보 > 카메라**에서 데스크톱 앱의 카메라 사용을 허용해야 합니다. Windows 11에서는 시험 화면만 내보낼 때도 필요할 수 있습니다.
-- **출력.** `camera.output`이나 `--camera-output`에 적습니다. `"AirSub Camera"`라고 적어도 `"auto"`와 같습니다. `mf`나 `directshow`를 직접 적으면 그 방식만 쓰고, 안 되면 다른 방식으로 바꾸지 않고 오류로 끝납니다.
-- **카메라 고르기.** `default`는 첫 번째 실제 카메라입니다. 다른 프로그램이 만든 가상 카메라는 이름으로 지정할 때만 씁니다. 지정한 카메라가 없거나 이름이 여러 개와 맞으면 다른 카메라로 바꾸지 않고 오류를 냅니다. 이름이 같은 카메라가 여럿이면 `--list-cameras`가 ID를 앞에 보여 줍니다. AirSub Camera 자신은 입력으로 고를 수 없습니다.
-- **입력 방식.** Media Foundation으로 읽습니다. DirectShow만 지원하는 오래된 캡처 카드와 가상 카메라는 목록에 나오지 않습니다.
-- **크기.** 화면 비율이 다르면 자르지 않고 검은 여백을 넣습니다. 다른 프로그램은 `[camera]`에 적은 크기와 1280×720, 1920×1080, 640×480, 640×360 중에서 고를 수 있고, 크기가 다르면 DLL이 바꿉니다. 너비가 4의 배수가 아닌 크기는 목록에 나오지 않습니다.
-- **airsub를 끝낼 때.** Windows 11에서는 카메라가 목록에서 사라지므로, 보고 있던 프로그램에서 카메라 연결이 끊깁니다. DirectShow 필터는 목록에 남고 검은 화면으로 바뀝니다. 어느 쪽도 마지막 영상을 멈춘 채로 보여 주지 않습니다.
-- **여러 프로그램.** 동시에 여러 프로그램이 볼 수 있습니다. airsub는 하나만 카메라로 내보낼 수 있고, 두 번째는 오류를 내고 끝납니다.
+### Camera permission
 
-### Windows 11에서 DirectShow 필터도 쓰기
+Desktop apps must be allowed to use the camera. The setting is under **Settings > Privacy & security > Camera** on Windows 11 and **Settings > Privacy > Camera** on Windows 10. On Windows 11, this may be required even if you only send the test picture.
 
-Windows 11은 Media Foundation 가상 카메라를 DirectShow 프로그램에도 보여 주므로 보통은 필터가 필요 없습니다. 오래된 프로그램이 카메라를 찾지 못할 때만 추가로 설치합니다.
+### Output selection
+
+Set the output with `camera.output` or `--camera-output`. The value `"AirSub Camera"` means the same as `"auto"`. If you specify `mf` or `directshow`, airsub uses only that implementation. If it is unavailable, airsub exits with an error instead of switching to the other one.
+
+### Input selection
+
+- `default` is the first physical camera. Virtual cameras from other programs are used only if you specify them by name.
+- If the specified camera does not exist, or the name matches more than one, airsub reports an error instead of choosing another camera.
+- If several cameras have the same name, `--list-cameras` shows the ID before the name.
+- AirSub Camera itself cannot be selected as input.
+- Input is read through Media Foundation. Older capture cards and virtual cameras that support only DirectShow do not appear in the list.
+
+### Picture size
+
+If the aspect ratios differ, airsub adds black bars instead of cropping. Other programs can choose the size set in `[camera]` or 1280×720, 1920×1080, 640×480 or 640×360. The DLL scales the picture if the chosen size differs. Sizes whose width is not a multiple of 4 are not offered.
+
+### Quitting airsub and using several programs
+
+- On Windows 11, the camera disappears from the list when airsub quits, so programs that were showing it lose their camera connection. The DirectShow filter stays in the list and switches to a black picture. Neither keeps showing the last frame.
+- Several programs can view the camera at the same time. Only one airsub in each Windows session can send to the camera. A second one in the same session reports an error and exits.
+
+### Add the DirectShow filter on Windows 11
+
+Windows 11 also shows the Media Foundation virtual camera to DirectShow programs, so the filter is usually unnecessary. Install it only if an older program cannot find the camera.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\install.ps1 -DirectShow
 airsub --output camera --camera-output directshow
 ```
 
-필터는 `directshow`를 직접 적어야 영상을 받습니다. 그러지 않으면 목록에 검은 화면만 나오는 AirSub Camera가 하나 더 보입니다. `-DirectShow` 없이 `install.ps1`을 다시 실행하면 필터만 빠집니다.
+The filter receives video only if you explicitly specify `directshow`. Otherwise, it is just a second AirSub Camera in the list that shows a black picture. To remove only the filter, run `install.ps1` again without `-DirectShow`.
 
-## 빌드하기
+## Build the DLL
 
-Windows에서는 Rust와 MSVC 빌드 도구(또는 MinGW-w64)가 필요합니다.
+This section covers the camera DLL. To build airsub itself, see the [development guide](development.md).
+
+On Windows, you need Rust and the MSVC build tools (or MinGW-w64).
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File native\windows\build.ps1
 ```
 
-결과는 설치 스크립트와 함께 `target\camera-windows\package`에 생깁니다. 이 스크립트는 아무것도 설치하지 않습니다.
+The script places the DLL and the install scripts in `target\camera-windows\package`. It does not install anything.
 
-32비트 프로그램에서 DirectShow 필터를 쓰려면 `-With32Bit`를 붙입니다. MSVC 빌드 도구와 `rustup target add i686-pc-windows-msvc`가 필요하고, `airsub_camera32.dll`이 함께 생깁니다. `install.ps1`은 DirectShow 필터를 설치할 때 이 파일이 옆에 있으면 같이 설치합니다. 32비트 빌드는 아직 해 보지 않았습니다.
+To use the DirectShow filter in 32-bit programs, add `-With32Bit`. This requires the MSVC build tools and `rustup target add i686-pc-windows-msvc`, and also produces `airsub_camera32.dll`. When `install.ps1` installs the DirectShow filter, it installs this file too if it is in the same folder. The 32-bit build has not been tried yet.
 
-Linux에서는 다음과 같이 빌드하고 두 스크립트와 함께 Windows로 옮깁니다.
+On Linux, build as follows and copy the DLL to Windows together with the two scripts.
 
 ```sh
 cargo build --release --locked --target x86_64-pc-windows-gnu \
   --manifest-path native/windows/Cargo.toml --target-dir target/camera-windows
-# 결과: target/camera-windows/x86_64-pc-windows-gnu/release/airsub_camera.dll
+# Result: target/camera-windows/x86_64-pc-windows-gnu/release/airsub_camera.dll
 ```
 
-DLL에는 코드 서명이 없습니다. 스마트 앱 컨트롤이나 회사 정책이 서명 없는 DLL을 막을 수 있습니다. 배포한다면 서명을 권합니다. DLL도 GPL-3.0-or-later이므로 [배포 안내](../DISTRIBUTING.md)에 따라 `native/windows/Cargo.lock`의 의존성까지 포함한 소스와 제3자 고지를 함께 제공해야 합니다.
+The DLL is not code-signed. Smart App Control or company policy may block unsigned DLLs, so signing is recommended if you distribute it. The DLL is also licensed under GPL-3.0-or-later. Follow the [distribution guide](../DISTRIBUTING.md) and provide the third-party notices and the complete source, including the dependencies in `native/windows/Cargo.lock`.
 
-## 문제 해결
+## Troubleshooting
 
-| 증상 | 확인할 것 |
+| Symptom | What to check |
 | --- | --- |
-| `is not installed` | `install.ps1`을 관리자 권한으로 실행합니다. Windows 11에서 `directshow`를 적었다면 `-DirectShow`를 붙입니다. |
-| `only the DirectShow camera is installed` | Windows 11에 이전 버전의 필터만 있습니다. `install.ps1`을 다시 실행하면 브라우저에서도 보이는 방식으로 바뀝니다. |
-| `needs Windows 11` | Windows 10에서는 `camera.output`을 `auto`나 `directshow`로 둡니다. |
-| `Windows cannot load "AirSub Camera"` | 새 `install.ps1`로 다시 설치합니다. 스마트 앱 컨트롤이나 백신이 DLL을 막았는지도 봅니다. |
-| `Windows cannot start the virtual camera` | airsub와 DLL의 버전이 같은지 보고 다시 설치합니다. 그래도 안 되면 뒤에 나오는 오류 코드와 함께 알려 주세요. |
-| `another airsub already provides` | 다른 airsub를 끝냅니다. |
-| `Windows does not let airsub use the camera`, `Windows does not let airsub provide` | Windows 설정에서 데스크톱 앱의 카메라 사용을 허용합니다. |
-| `the camera is busy` | 같은 카메라를 쓰는 프로그램을 닫습니다. |
-| `Media Foundation is missing` | N 에디션이면 미디어 기능 팩을 설치합니다. |
-| Windows 11에서 목록에 안 보임 | airsub가 `--output camera`로 실행 중인지 봅니다. 그다음 그 프로그램을 다시 시작합니다. |
-| Windows 10에서 목록에 안 보임 | 그 프로그램을 다시 시작합니다. 32비트이거나 Media Foundation만 쓰는 프로그램이면 필터가 보이지 않습니다. |
-| 카메라는 있지만 검은 화면만 나옴 | airsub와 그 프로그램을 같은 Windows 사용자로 실행했는지 봅니다. airsub와 DLL의 버전이 다르면 다시 설치합니다. Windows 11에서 AirSub Camera가 둘이면 다른 하나를 고릅니다. |
+| `is not installed` | Run `install.ps1` as an administrator. If you specified `directshow` on Windows 11, add `-DirectShow`. |
+| `only the DirectShow camera is installed` | Windows 11 has only the filter from an earlier version. Run `install.ps1` again to switch to the implementation that browsers can also see. |
+| `needs Windows 11` | On Windows 10, set `camera.output` to `auto` or `directshow`. |
+| `Windows cannot load "AirSub Camera"` | Reinstall with the new `install.ps1`. Also check whether Smart App Control or antivirus software blocked the DLL. |
+| `Windows cannot start the virtual camera` | Check that airsub and the DLL are the same version, then reinstall. If it still fails, report the problem with the error code that follows the message. |
+| `another airsub already provides` | Quit the other airsub. |
+| `Windows does not let airsub use the camera`, `Windows does not let airsub provide` | Allow desktop apps to use the camera in Windows Settings. |
+| `the camera is busy` | Close other programs that use the same camera. |
+| `Media Foundation is missing` | On an N edition, install the Media Feature Pack. |
+| Not in the list on Windows 11 | Check that airsub is running with `--output camera`, then restart the program that should show the camera. |
+| Not in the list on Windows 10 | Restart the program. The filter is not visible to programs that are 32-bit or use only Media Foundation. |
+| The camera is listed but shows only black | Check that airsub and the program run as the same Windows user. If airsub and the DLL are different versions, reinstall. If Windows 11 lists two AirSub Cameras, select the other one. |
 
-## 구조
+## Architecture
 
 ```text
-                                                  ┌─ 파이프로 약속한 공유 메모리 ─▶ Windows 카메라 서비스(MF 소스) ─▶ 브라우저, 앱, OBS
-실제 카메라 ─ Media Foundation ─▶ airsub: 자막 합성 ─┤
-                                                  └─ 같은 세션의 공유 메모리 ─▶ 필터(프로그램 안) ─ DirectShow ─▶ 화면
+physical camera ─ Media Foundation ─▶ airsub (adds subtitles)
+  ├─ shared memory agreed over a pipe ─▶ Windows camera service (MF source) ─▶ browsers, apps, OBS
+  └─ shared memory in the same session ─▶ filter (inside the program) ─ DirectShow ─▶ display
 ```
 
-한 번에 한쪽만 씁니다.
+Only one of the two paths is used at a time.
 
-- **지연.** 카메라에서는 최신 영상 한 장만 보관하고, 늦어지면 오래된 영상을 버립니다. 새 영상은 이벤트로 알리므로 받는 쪽이 일정 간격으로 확인하며 기다리지 않습니다.
-- **공유 메모리.** 영상 세 장을 돌려 씁니다. 읽는 쪽이 멈추거나 느려도 airsub는 기다리지 않습니다. 복사하는 동안 영상이 바뀌면 알아채고 버립니다. 받는 쪽은 메모리에 적힌 크기와 버전을 믿지 않고 실제 크기와 비교합니다.
-- **멈춤.** 드라이버가 응답하지 않아도 airsub는 2초까지만 기다립니다. 카메라가 처음 15초 또는 실행 중 5초 동안 영상을 보내지 않으면 오류를 냅니다.
-- **색.** Media Foundation 방식은 NV12와 YUY2, 필터는 여기에 RGB32까지 내보냅니다. NV12와 YUY2는 BT.601 제한 범위입니다. OBS에서 색이 다르면 장치 속성의 색 공간을 601, 범위를 제한으로 맞춥니다.
+- To keep latency low, airsub holds only the latest camera frame and drops older ones when it falls behind. New frames are signaled with events, so receivers do not poll at fixed intervals.
+- The shared memory rotates through three frames. airsub does not wait if a reader stalls or is slow. A reader detects a frame that changed during copying and discards it. Receivers do not trust the size and version recorded in the memory and check them against the actual size.
+- When closing the camera, airsub waits no more than 2 seconds for a driver that does not respond. It reports an error if the camera sends no frames for the first 15 seconds, or for 5 seconds while running.
+- The Media Foundation implementation outputs NV12 and YUY2. The filter also outputs RGB32. NV12 and YUY2 use BT.601 limited range. If the colors look wrong in OBS, set the color space to 601 and the range to limited in the device properties.
 
-### 접근 범위
+### Access control
 
-- **DirectShow.** 같은 Windows 세션에서 같은 사용자로 실행한 프로그램만 공유 메모리를 열 수 있습니다.
-- **Media Foundation.** 소스는 프로그램 안이 아니라 Windows 카메라 서비스(세션 0, Local Service 계정)에서 돌아갑니다. airsub는 현재 사용자에게만 보이는 카메라를 만들고, 실행할 때마다 새로 정한 이름의 파이프를 엽니다. 이 파이프에는 그 사용자와 Windows의 서비스 계정(Local Service, SYSTEM)만 연결할 수 있고 원격 연결은 받지 않습니다. 소스는 파이프의 주인과 Windows 세션이 airsub가 알려 준 것과 같은지 확인한 다음에만 영상을 받으므로, 함께 로그인한 다른 사용자의 airsub와 섞이지 않습니다.
-- 같은 사용자로 실행한 악성 프로그램이나 Local Service로 실행되는 다른 서비스까지 막지는 못합니다.
+- With DirectShow, the shared memory has a name that is local to the Windows session. Its permissions allow access only to programs running as the same user and to the SYSTEM account.
+- With Media Foundation, the source runs in the Windows camera service (session 0, Local Service account) and not inside the viewing program. airsub creates a camera that is visible only to the current user and opens a pipe with a new name on every run. Only that user and the Windows service accounts (Local Service and SYSTEM) can connect to the pipe, and remote connections are rejected. The source accepts video only after checking that the pipe's owner and Windows session match what airsub told it, so it does not mix in video from the airsub of another signed-in user.
+- Neither implementation protects against malware running as the same user or against other services running as Local Service.
 
-| 위치 | 내용 |
+### Source layout
+
+| Location | Contents |
 | --- | --- |
-| `src/camera/windows.rs`, `src/camera/windows/` | 카메라 입력, 방식 고르기, 가상 카메라의 시작과 끝, 영상 보내기 |
-| `native/windows/src/mf.rs`, `native/windows/src/mf/` | Media Foundation 소스 |
-| `native/windows/src/bridge_client.rs` | 카메라 서비스에서 airsub의 영상 받기 |
-| `native/windows/src/`의 나머지 | DirectShow 필터와 등록 |
-| `native/windows/*.ps1` | 빌드, 설치, 제거 |
+| `src/camera/windows.rs`, `src/camera/windows/` | Camera input, implementation selection, virtual camera start and stop, sending frames |
+| `native/windows/src/mf.rs`, `native/windows/src/mf/` | Media Foundation source |
+| `native/windows/src/bridge_client.rs` | Receiving airsub frames in the camera service |
+| Everything else in `native/windows/src/` | DirectShow filter and registration |
+| `native/windows/*.ps1` | Build, install and uninstall |
 
-`src/camera/windows/`의 `protocol.rs`, `bridge.rs`, `fit.rs`, `pacer.rs`는 DLL에도 들어갑니다. `protocol.rs`나 `bridge.rs`에서 약속을 바꾸면 버전을 올리고 둘 다 다시 빌드해야 합니다. MF 소스에 필요한 함수와 Windows 11에만 있는 함수는 실행 중에 찾으므로 Windows 10과 N 에디션에서도 airsub와 필터를 불러올 수 있습니다.
+`protocol.rs`, `bridge.rs`, `system.rs`, `fit.rs` and `pacer.rs` in `src/camera/windows/` are also compiled into the DLL. If you change the contract in `protocol.rs` or `bridge.rs`, increase the version and rebuild both airsub and the DLL. Functions needed by the MF source and functions that exist only on Windows 11 are looked up at run time, so airsub and the filter can still load on Windows 10 and N editions.
 
-## 개발
+## Development checks
 
-Windows가 없어도 다음을 확인할 수 있습니다. 공유 메모리의 구조, 크기 조절, 색 변환, 프레임 수 조절, 카메라와 출력 고르기를 시험합니다.
+The following commands work without Windows. The tests cover the shared memory layout, scaling, color conversion, frame pacing, and camera and output selection.
 
 ```sh
 cargo test --manifest-path native/windows/Cargo.toml --target-dir target/camera-windows
@@ -159,21 +185,21 @@ cargo clippy --all-targets --manifest-path native/windows/Cargo.toml \
   --target-dir target/camera-windows --target x86_64-pc-windows-gnu
 ```
 
-같은 `cargo test`를 Windows에서 실행하면 airsub가 쓴 영상이 필터와 MF 소스를 거쳐 받는 쪽까지 가는 과정도 시험합니다. 카메라, 설치, 관리자 권한은 필요 없고 실행 중인 airsub를 방해하지 않습니다. 다만 Windows 카메라 서비스가 소스를 불러오는 부분은 설치한 뒤에만 확인할 수 있습니다.
+On Windows, the same `cargo test` also tests the path of frames written by airsub through the filter and the MF source to the receiver. It needs no camera, installation or administrator rights, and does not disturb a running airsub. Loading of the source by the Windows camera service can be checked only after installation.
 
-### 실제 Windows에서 확인할 항목
+### Checks on real Windows machines
 
-- [ ] `native/windows`와 airsub의 테스트가 모두 통과합니다.
-- [x] Windows 10과 11에서 `install.ps1`과 `uninstall.ps1`로 설치하고 제거합니다.
-- [ ] `build.ps1`로 빌드하고 DLL을 쓰는 중에 업데이트하면 안내가 나오는지 확인합니다.
-- [ ] Windows 11에서 `airsub --demo --output camera`를 실행하면 Chrome, Edge, Firefox, Windows 카메라 앱, 화상 회의 앱, OBS에 AirSub Camera가 하나만 보이고, 영상이 똑바로, 맞는 색으로 나옵니다.
-- [ ] Windows 10에서 `airsub.exe`와 필터가 문제없이 뜨고, OBS와 브라우저에서 보입니다.
-- [ ] 1920×1080과 너비가 4의 배수가 아닌 크기, 60프레임도 나옵니다.
-- [ ] 여러 USB 카메라와 캡처 카드의 영상 방향, 색, 프레임 수가 맞습니다.
-- [ ] 두 프로그램이 동시에 보고, 하나를 닫아도 다른 쪽은 계속됩니다.
-- [ ] airsub를 끝내거나 강제로 종료하면 Windows 11에서는 카메라가 사라지고 필터는 검은 화면으로 바뀝니다. 다시 실행하면 돌아옵니다. (끝낸 뒤 Windows 11 목록에서 사라지고 Windows 10 목록에 남는 것만 확인)
-- [ ] 두 사용자가 함께 로그인해 각자 airsub를 켜도 자기 영상만 보입니다.
-- [ ] 실행 중에 실제 카메라를 뽑으면 오류가 나옵니다. `Ctrl+C`로 바로 끝나고 카메라 표시등이 꺼집니다.
-- [ ] 관리자 권한 OBS와 일반 airsub, 또는 그 반대로도 작동합니다.
-- [ ] 필요하면 32비트 필터를 빌드해 32비트 프로그램에서 확인합니다.
-- [ ] CPU 사용량과 지연이 적당합니다.
+- [ ] All tests of `native/windows` and airsub pass.
+- [x] Install and uninstall with `install.ps1` and `uninstall.ps1` on Windows 10 and 11.
+- [ ] Build with `build.ps1`, and check that updating while the DLL is in use shows instructions.
+- [ ] With `airsub --demo --output camera` running on Windows 11, Chrome, Edge, Firefox, the Windows Camera app, meeting apps and OBS each show exactly one AirSub Camera, with the picture upright and in the correct colors.
+- [ ] On Windows 10, `airsub.exe` and the filter load without problems, and the camera is visible in OBS and browsers.
+- [ ] 1920×1080, sizes whose width is not a multiple of 4, and 60 fps also work.
+- [ ] Picture orientation, colors and frame rate are correct with several USB cameras and capture cards.
+- [ ] Two programs can view the camera at the same time, and closing one does not interrupt the other.
+- [ ] When airsub quits or is killed, the camera disappears on Windows 11 and the filter switches to a black picture. Both recover when airsub starts again. (So far, only the disappearance from the Windows 11 list and the continued presence in the Windows 10 list after quitting have been checked.)
+- [ ] When two users are signed in and each runs airsub, each sees only their own video.
+- [ ] Unplugging the physical camera while airsub is running produces an error. `Ctrl+C` exits immediately and the camera light turns off.
+- [ ] The camera works with OBS running as an administrator and airsub as a regular user, and the other way around.
+- [ ] If needed, build the 32-bit filter and check it in a 32-bit program.
+- [ ] CPU usage and latency are acceptable.

@@ -1,89 +1,91 @@
-# macOS 가상 카메라
+# macOS virtual camera
 
-macOS에서 다른 앱에 카메라로 보이려면 **카메라 확장 프로그램**(CoreMediaIO Camera Extension)이 필요합니다. airsub의 확장 프로그램은 `AirSub Camera.app` 안에 들어 있고, 사용자가 직접 켜야 작동합니다. OBS나 ffmpeg는 필요 없습니다.
+On macOS, airsub needs a **camera extension** (a CoreMediaIO Camera Extension) to appear as a camera in other apps. The extension is inside `AirSub Camera.app` and works only after you turn it on yourself. OBS and ffmpeg are not required.
 
-> **확인 상태.** 이 기능은 Linux에서 `aarch64-apple-darwin`용 타입 검사와 단위 테스트까지만 마쳤습니다. 실제 Mac에서 링크, 서명, 활성화, 영상 전달을 확인하기 전에는 배포하지 마세요. [확인할 항목](#실제-mac에서-확인할-항목)을 아래에 정리했습니다.
+> **Verification status.** So far this feature has only passed type checking for `aarch64-apple-darwin` and unit tests, both on Linux. Do not distribute it until linking, signing, activation and video delivery have been verified on a real Mac. The remaining checks are listed under [To verify on a real Mac](#to-verify-on-a-real-mac).
 
-## 필요한 것
+## Requirements
 
-- macOS 12.3 이상
-- 서명된 `AirSub Camera.app`
+- macOS 12.3 or later
+- A signed `AirSub Camera.app`
 
-macOS는 서명하지 않은 확장 프로그램을 켜 주지 않습니다. 앱을 직접 빌드한다면 유료 Apple Developer Program 계정이 있어야 합니다. 화면 오버레이만 쓸 때는 이 앱이 필요 없습니다.
+macOS does not activate an unsigned extension. To build the app yourself, you need a paid Apple Developer Program account. You do not need this app if you only use the screen overlay.
 
-## 설치하고 켜기
+## Install and activate
 
-1. `AirSub Camera.app`을 `/Applications`(응용 프로그램) 폴더로 옮깁니다. 다른 위치에서는 켜지지 않습니다.
-2. 앱을 열고 **Activate**를 누릅니다. 터미널에서는 다음과 같이 실행합니다.
+1. Move `AirSub Camera.app` to the `/Applications` folder. It cannot be activated from any other location.
+2. Open the app and click **Activate**, or run this in a terminal.
 
    ```sh
    "/Applications/AirSub Camera.app/Contents/MacOS/airsub-camera" activate
    ```
 
-3. 시스템 설정에서 승인합니다.
-   - macOS 15 이상: **일반 > 로그인 항목 및 확장 프로그램 > 카메라 확장 프로그램**
-   - 이전 버전: **개인정보 보호 및 보안**에서 "AirSub Camera" 차단 안내 옆의 **허용**
-4. 이미 열려 있던 OBS나 화상 회의 앱은 다시 시작합니다.
+3. Approve the extension in System Settings.
+   - On macOS 15 and later, go to **General > Login Items & Extensions > Camera Extensions**.
+   - On earlier versions, go to **Privacy & Security** and click **Allow** next to the message that "AirSub Camera" was blocked.
+4. Restart OBS and any video meeting apps that were already open.
 
-지금 상태는 `airsub-camera status`로 볼 수 있습니다. 앱은 묻지 않고 확장 프로그램을 켜거나 끄지 않습니다.
+To see the current state, run `airsub-camera status` with the same full path as above. The app turns the extension on or off only when you tell it to.
 
-## 사용하기
+## Use the camera
 
 ```sh
-airsub --demo --output camera    # 실제 카메라 없이 시험 화면으로 확인
-airsub --list-cameras            # 카메라의 ID와 이름
-airsub --output camera           # 카메라 영상에 자막을 입혀 내보내기
+airsub --demo --output camera    # Try it with a test picture, without a real camera
+airsub --list-cameras            # Show camera IDs and names
+airsub --output camera           # Send the camera picture with subtitles
 ```
 
-OBS의 비디오 캡처 장치나 화상 회의의 카메라 설정에서 **AirSub Camera**를 고릅니다.
+Select **AirSub Camera** as the video capture device in OBS or as the camera in your meeting app.
 
-- **권한.** 처음 실행하면 카메라 권한을 묻습니다. 터미널에서 실행했다면 터미널 앱에 권한을 줍니다. macOS가 가상 카메라도 카메라로 다루므로 시험 화면만 쓸 때도 권한이 필요합니다. 거부했다면 **시스템 설정 > 개인정보 보호 및 보안 > 카메라**에서 바꾸고 airsub를 다시 시작하세요.
-- **카메라 고르기.** `default`는 시스템의 기본 카메라입니다. 기본 카메라가 가상 카메라이면 첫 번째 실제 카메라를 씁니다. 이름이나 ID로 지정한 카메라가 없으면 다른 카메라로 바꾸지 않고 오류를 냅니다. AirSub Camera 자신은 입력으로 고를 수 없습니다.
-- **크기.** 화면 비율이 다르면 자르지 않고 검은 여백을 넣습니다. 다른 앱이 고를 수 있는 크기는 1280×720, 1920×1080, 960×540, 640×480, 640×360입니다. `[camera]`의 크기와 다르면 확장 프로그램이 크기를 바꿉니다. 1920×1080보다 큰 설정은 줄어들고, 세로 화면에는 좌우 여백이 생깁니다.
-- **airsub가 꺼져 있을 때.** 카메라 목록에는 계속 보이고, 어두운 단색 화면이 나옵니다. 마지막 영상을 멈춘 채로 보여 주지 않습니다.
+- **Permission.** macOS asks for camera permission the first time you run airsub with camera output. If you started airsub from a terminal, grant the permission to the terminal app. macOS treats virtual cameras as cameras too, so the permission is required even for the test picture. If you denied it, change it in **System Settings > Privacy & Security > Camera** and restart airsub.
+- **Camera selection.** `default` is the system's default camera. If that is a virtual camera, airsub uses the first physical camera instead. If a camera given by name or ID is not found, airsub reports an error and does not switch to another one. AirSub Camera itself cannot be used as the input.
+- **Size.** If the aspect ratios differ, airsub adds black bars and does not crop the picture. Other apps can choose 1280×720, 1920×1080, 960×540, 640×480 or 640×360. If the chosen size differs from the one in `[camera]`, the extension scales the picture. Settings larger than 1920×1080 are scaled down, and portrait pictures get bars on the left and right.
+- **When airsub is not running.** The camera stays in the camera list and shows a plain dark picture. It does not freeze on the last frame.
 
-## 끄고 지우기
+## Deactivate and uninstall
 
-앱을 지우기 전에 먼저 끕니다. 앱에서 **Deactivate**를 누르거나 다음을 실행합니다.
+Deactivate the extension before you delete the app. Click **Deactivate** in the app or run this command.
 
 ```sh
 "/Applications/AirSub Camera.app/Contents/MacOS/airsub-camera" deactivate
 ```
 
-재시동이 필요하다고 나오면 재시동한 다음 앱을 지웁니다.
+If you are told that a restart is required, restart the Mac and then delete the app.
 
-## 직접 빌드하고 서명하기
+## Build and sign the app
 
-Mac, Rust, Python 3.11 이상, Xcode 명령줄 도구가 필요합니다. `stapler` 같은 공증 도구를 찾지 못하면 Xcode를 설치하세요.
+This section covers `AirSub Camera.app`. To build airsub itself, see the [development guide](development.md).
 
-### Apple Developer 사이트에서 준비하기
+You need a Mac, Rust, Python 3.11 or later and the Xcode command line tools. If notarization tools such as `stapler` cannot be found, install Xcode.
 
-1. **App ID**를 등록하고 **System Extension** 기능을 켭니다. 기본 이름은 `io.github.saeroun-ai.airsub.camera`입니다. 다른 팀이 이미 등록한 이름은 쓸 수 없으므로, 필요하면 자신의 이름을 정해 `--bundle-id`로 넘깁니다. 확장 프로그램의 ID는 뒤에 `.extension`이 붙습니다.
-2. 인증서를 준비합니다. 배포하려면 **Developer ID Application**, 등록한 Mac에서만 시험하려면 **Apple Development** 인증서를 씁니다.
-3. 이 App ID와 인증서로 **프로비저닝 프로파일**을 만들어 내려받습니다.
+### Prepare your Apple Developer account
 
-### 빌드와 서명
+1. Register an **App ID** and enable the **System Extension** capability. The default is `io.github.saeroun-ai.airsub.camera`. You cannot use an identifier that another team has already registered. If necessary, choose your own and pass it with `--bundle-id`. The extension's ID is the App ID followed by `.extension`.
+2. Get a certificate. Use **Developer ID Application** for distribution, or **Apple Development** to test only on registered Macs.
+3. Create a **provisioning profile** for this App ID and certificate, then download it.
+
+### Build and sign
 
 ```sh
-security find-identity -v -p codesigning    # 인증서 이름 확인
+security find-identity -v -p codesigning    # Find the certificate name
 
 python3 native/macos/build_app.py \
   --team ABCDE12345 \
-  --identity "Developer ID Application: 이름 (ABCDE12345)" \
+  --identity "Developer ID Application: Your Name (ABCDE12345)" \
   --profile ~/Downloads/AirSub_Camera.provisionprofile
 ```
 
-결과는 `target/macos-camera/AirSub Camera.app`입니다. 스크립트는 프로파일이 팀, App ID, System Extension 기능과 맞는지 먼저 확인합니다. 확장 프로그램과 앱을 차례로 서명하지만 설치, 활성화, 공증은 하지 않습니다.
+The result is `target/macos-camera/AirSub Camera.app`. If an app from an earlier build is already there, the script stops instead of overwriting it, so move that app elsewhere before you build again. The script first checks that the profile matches the team and App ID and allows the System Extension capability. It signs the extension and then the app, but it does not install, activate or notarize anything.
 
-| 옵션 | 용도 |
+| Option | Purpose |
 | --- | --- |
-| `--unsigned` | 서명 없이 빌드만 확인합니다. macOS는 이 앱의 확장 프로그램을 켜 주지 않습니다. |
-| `--target` | Apple Silicon과 Intel을 함께 지원하려면 `aarch64-apple-darwin`과 `x86_64-apple-darwin`을 각각 지정합니다. |
-| `--build 2` | 빌드 번호입니다. 같은 버전을 다시 설치할 때는 번호를 올려야 확장 프로그램이 교체됩니다. |
+| `--unsigned` | Only checks that everything builds, without signing. macOS does not activate the extension in this app. |
+| `--target` | Selects the Rust target. To support both Apple Silicon and Intel, pass the option twice, with `aarch64-apple-darwin` and `x86_64-apple-darwin`. |
+| `--build 2` | Sets the build number. When you reinstall the same version, increase this number or the extension is not replaced. |
 
-### 공증
+### Notarize
 
-Developer ID로 서명한 앱은 배포하기 전에 공증을 받습니다. `airsub-notary`는 `xcrun notarytool store-credentials`로 키체인에 저장해 둔 이름입니다.
+An app signed with a Developer ID must be notarized before distribution. In this example, `airsub-notary` is the name of a keychain profile saved with `xcrun notarytool store-credentials`.
 
 ```sh
 cd target/macos-camera
@@ -92,63 +94,63 @@ xcrun notarytool submit AirSub-Camera.zip --keychain-profile airsub-notary --wai
 xcrun stapler staple "AirSub Camera.app"
 ```
 
-`staple`까지 끝난 앱을 다시 압축해 배포합니다. 이 앱도 GPL-3.0-or-later이므로 [배포 안내](../DISTRIBUTING.md)에 따라 `native/macos/Cargo.lock`의 의존성까지 포함한 소스와 제3자 고지를 함께 제공해야 합니다.
+After the `staple` step, compress the app again and distribute that archive. The app is also licensed under GPL-3.0-or-later, so you must provide the third-party notices and the source, including the dependencies in `native/macos/Cargo.lock`. Follow the [distribution guide](../DISTRIBUTING.md).
 
-### airsub 실행 파일 서명
+### Sign the airsub executable
 
-`airsub` 자체에는 System Extension 권한이나 프로파일이 필요 없습니다. 공증을 위해 hardened runtime으로 서명한다면 마이크와 카메라 권한을 넣어야 합니다.
+`airsub` itself does not need the System Extension entitlement or a provisioning profile. If you sign it with the hardened runtime for notarization, you must include the microphone and camera entitlements.
 
 ```sh
 codesign --force --timestamp --options runtime \
   --entitlements native/macos/airsub.entitlements \
-  --sign "Developer ID Application: 이름 (ABCDE12345)" target/release/airsub
+  --sign "Developer ID Application: Your Name (ABCDE12345)" target/release/airsub
 ```
 
-airsub를 별도의 `.app`으로 묶는다면 그 앱의 `Info.plist`에 `NSCameraUsageDescription`과 `NSMicrophoneUsageDescription`도 필요합니다. 없으면 macOS가 앱을 강제로 종료합니다.
+If you package airsub as a separate `.app`, its `Info.plist` also needs `NSCameraUsageDescription` and `NSMicrophoneUsageDescription`. Without them, macOS terminates the app.
 
-## 문제 해결
+## Troubleshooting
 
-| 증상 | 확인할 것 |
+| Symptom | What to check |
 | --- | --- |
-| `is not installed or not enabled` | `airsub-camera status`를 실행하고 시스템 설정에서 승인했는지 봅니다. |
-| `move "AirSub Camera.app" to /Applications` | `/Applications`로 옮긴 앱을 실행합니다. |
-| 앱이 열리자마자 종료됨 | 프로파일이 서명과 맞지 않을 때 생깁니다. App ID, 팀, 인증서를 확인합니다. |
-| `the signature is not valid` | Developer ID로 서명했다면 공증했는지 확인합니다. |
-| `does not take pictures` | 다른 airsub가 실행 중인지, 카메라 권한이 있는지 확인합니다. |
-| 다른 앱에 카메라가 안 보임 | 그 앱을 다시 시작합니다. |
-| 새 버전이 적용되지 않음 | `--build` 번호를 올려 다시 빌드하고 **Activate**를 누릅니다. |
+| `is not installed or not enabled` | Run `airsub-camera status` and check that you approved the extension in System Settings. |
+| `move "AirSub Camera.app" to /Applications` | Move the app to `/Applications` and run it from there. |
+| The app quits as soon as it opens | This happens when the profile does not match the signature. Check the App ID, team and certificate. |
+| `the signature is not valid` | If you signed with a Developer ID, check that the app is notarized. |
+| `does not take pictures` | Check whether another airsub is running and whether the camera permission is granted. |
+| The camera does not appear in another app | Restart that app. |
+| A new version does not take effect | Rebuild with a higher `--build` number and click **Activate**. |
 
-확장 프로그램의 상태와 기록은 다음 명령으로 봅니다.
+Use these commands to see the state of the extension and its log.
 
 ```sh
 systemextensionsctl list
 log show --last 10m --predicate 'process == "airsub-camera-extension"'
 ```
 
-## 구조
+## Architecture
 
 ```text
-실제 카메라 ─ AVFoundation ─▶ airsub: 자막 합성 ─ CMIO 큐 ─▶ 싱크 ─ 확장 프로그램 ─ 소스 ─▶ OBS, 화상 회의
+Real camera ─ AVFoundation ─▶ airsub (adds subtitles) ─ CMIO queue ─▶ sink ─ extension ─ source ─▶ OBS, video meetings
 ```
 
-- airsub는 완성한 영상을 확장 프로그램의 싱크 스트림에 넣고, 확장 프로그램은 이를 소스 스트림으로 넘깁니다. 영상은 IOSurface로 전달하므로 크기가 같으면 확장 프로그램이 픽셀을 복사하지 않습니다.
-- 대기 중인 영상은 하나를 넘지 않습니다. 늦어지면 새 영상을 그리기 전에 건너뜁니다.
-- 아무도 AirSub Camera를 보지 않으면 확장 프로그램이 영상을 초당 10장 이하로 받고, airsub도 그만큼만 합성합니다. airsub도 꺼져 있으면 아무 작업도 하지 않습니다.
-- 확장 프로그램은 샌드박스에서 실행되며 카메라, 네트워크, 파일 권한이 없습니다.
-- 한 번에 한 프로그램만 영상을 넣을 수 있습니다. 다만 보내는 쪽이 airsub인지는 확인하지 않습니다. 카메라 권한이 있는 다른 프로그램도 airsub가 꺼져 있을 때 영상을 넣을 수 있습니다.
+- airsub puts finished frames into the extension's sink stream, and the extension passes them to its source stream. Frames are transferred as IOSurfaces, so the extension does not copy pixels when the sizes match.
+- At most one frame waits in the queue. If the extension falls behind, airsub skips new frames before drawing them.
+- While no app is using AirSub Camera, the extension accepts at most 10 frames per second and airsub composites no more than that. If airsub is not running either, the extension does no work.
+- The extension runs in a sandbox and has no camera, network or file permissions.
+- Only one program can send frames at a time, but the extension does not verify that the sender is airsub. When airsub is not running, another program with camera permission can also send frames.
 
-| 위치 | 내용 |
+| Path | Contents |
 | --- | --- |
-| `src/camera/macos.rs`, `src/camera/macos/` | 카메라 입력과 싱크로 보내기 |
-| `native/macos/src/extension/` | 카메라 확장 프로그램 |
-| `native/macos/src/setup/` | 확장 프로그램을 켜고 끄는 앱 |
-| `native/macos/build_app.py` | 번들, `Info.plist`, 권한, 서명 |
+| `src/camera/macos.rs`, `src/camera/macos/` | Camera input and sending frames to the sink |
+| `native/macos/src/extension/` | Camera extension |
+| `native/macos/src/setup/` | App that activates and deactivates the extension |
+| `native/macos/build_app.py` | Bundle, `Info.plist`, entitlements and signing |
 
-`src/camera/macos/shared.rs`와 `buffers.rs`는 airsub와 확장 프로그램이 함께 씁니다. 카메라 ID처럼 양쪽이 맞아야 하는 값을 바꾸면 둘 다 다시 빌드해야 합니다.
+airsub and the extension share `src/camera/macos/shared.rs` and `buffers.rs`. If you change a value that both sides must agree on, such as the camera ID, rebuild both.
 
-## 개발
+## Development
 
-Mac이 없어도 다음을 확인할 수 있습니다. 카메라를 열거나 확장 프로그램을 설치하지 않습니다.
+You can run these checks without a Mac. They do not open a camera or install the extension.
 
 ```sh
 cargo test --manifest-path native/macos/Cargo.toml --target-dir target/macos-camera
@@ -156,14 +158,16 @@ cargo clippy --manifest-path native/macos/Cargo.toml --target-dir target/macos-c
 python3 -B -m unittest discover -s native/macos
 ```
 
-### 실제 Mac에서 확인할 항목
+### To verify on a real Mac
 
-- [ ] `build_app.py`로 빌드, 서명, 공증이 됩니다.
-- [ ] Activate, 승인, `status`, 새 버전으로 교체, Deactivate가 됩니다.
-- [ ] `airsub --demo --output camera`의 영상이 OBS와 화상 회의 앱에 나옵니다.
-- [ ] 1280×720이 아닌 크기(1920×1080, 세로 화면)도 나옵니다.
-- [ ] 내장 카메라, USB 카메라, iPhone 카메라의 영상, 색, 프레임 수가 맞습니다.
-- [ ] 영상을 받는 앱보다 airsub를 먼저 켜도, 나중에 켜도 작동합니다.
-- [ ] airsub를 끝내거나 강제로 종료하면 어두운 화면으로 바뀌고, 다시 실행하면 영상이 돌아옵니다.
-- [ ] 실행 중에 카메라를 뽑으면 오류가 나옵니다. 잠자기에서 깨어난 뒤에도 작동합니다.
-- [ ] 아무도 보지 않을 때와 보고 있을 때의 CPU 사용량과 지연이 적당합니다.
+None of these items has been verified yet.
+
+- [ ] `build_app.py` builds and signs the app, and the result can be notarized.
+- [ ] Activate, approval, `status`, replacement with a new version and Deactivate all work.
+- [ ] The picture from `airsub --demo --output camera` appears in OBS and video meeting apps.
+- [ ] Sizes other than 1280×720 also work, including 1920×1080 and portrait.
+- [ ] The picture, colors and frame rate are correct with a built-in camera, a USB camera and an iPhone camera.
+- [ ] The camera works whether airsub starts before or after the receiving app.
+- [ ] When airsub exits or is killed, the picture changes to the plain dark one. It returns when airsub starts again.
+- [ ] Unplugging the camera while airsub is running produces an error. The camera still works after the Mac wakes from sleep.
+- [ ] CPU usage and latency are reasonable both when no app is using the camera and when one is.

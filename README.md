@@ -1,6 +1,11 @@
-# airsub
+<h1 align="center">
+  <img src="assets/airsub.svg" width="112" height="112" alt=""><br>
+  airsub
+</h1>
 
-[한국어](#한국어) · [日本語](#日本語) · [English](#english)
+<p align="center">
+  <a href="#한국어">한국어</a> · <a href="#日本語">日本語</a> · <a href="#english">English</a>
+</p>
 
 ## 한국어
 

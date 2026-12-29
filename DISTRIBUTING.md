@@ -18,7 +18,7 @@ To build for another target, first install its Rust target and a linker for it. 
 | File | Contents | Publish |
 | --- | --- | --- |
 | `airsub-<version>-source.tar.gz` | App and camera source, source for all dependencies (`vendor/`), installation scripts, offline build configuration | Required |
-| `airsub-<version>-<target>.tar.gz` or `.zip` | Executable built from the source above, user manual (`README.md`), English technical guides (`docs/`), licenses and notices, source information (`SOURCE.txt`) | Required |
+| `airsub-<version>-<target>.tar.gz` or `.zip` | Executable built from the source above, user manual (`README.md`) and its picture, English technical guides (`docs/`), on Linux a desktop entry (`assets/airsub.desktop`), licenses and notices, source information (`SOURCE.txt`) | Required |
 | `SHA256SUMS` | Checksums of the archives | Recommended |
 | `REVIEW.txt` | Items for a person to check. Not created if there are none. | No |
 
@@ -39,7 +39,7 @@ For usage, see the [Windows](docs/camera-windows.md), [macOS](docs/camera-macos.
 - The DLL is built for the same target as the executable. An `x86_64` archive contains only the 64-bit DLL, which 32-bit programs cannot load.
 - The script does not sign anything, and it does not install or register the camera.
 - `native/windows` and `native/macos` are separate crates, each with its own `Cargo.lock`. `vendor/` contains the dependencies from all three `Cargo.lock` files. If any are missing, the script stops before creating the source archive.
-- Only files listed in `SOURCES` and `OPTIONAL_SOURCES` in the script are included. The script stops if it finds an unlisted file in directories such as `docs/` or `native/`. It skips `native/*/target/` and `__pycache__/`, which are created by building and running the code.
+- Only files listed in `SOURCES` and `OPTIONAL_SOURCES` in the script are included. The script stops if it finds an unlisted file in directories such as `assets/`, `docs/` or `native/`. It skips `native/*/target/` and `__pycache__/`, which are created by building and running the code.
 - Keep certificates, private keys and provisioning profiles outside the repository directory. Pass macOS signing details only through the options of `native/macos/build_app.py`, and do not write them into the source. The only signing-related file in the source is `native/macos/airsub.entitlements`, which contains no team information.
 
 ## Before publishing

@@ -38,6 +38,7 @@ class Bundle(unittest.TestCase):
                 "Contents/MacOS/airsub-camera",
                 "Contents/Resources/LICENSE",
                 "Contents/Resources/NOTICE.md",
+                "Contents/Resources/airsub.icns",
                 "Contents/embedded.provisionprofile",
                 f"{inner}/Info.plist",
                 f"{inner}/MacOS/airsub-camera-extension",
@@ -46,6 +47,11 @@ class Bundle(unittest.TestCase):
         for bundle in (self.app, self.extension):
             program = bundle / "Contents" / "MacOS" / self.info(bundle)["CFBundleExecutable"]
             self.assertEqual(program.read_bytes(), program.name.encode())
+
+    def test_the_app_has_its_icon(self):
+        icon = self.app / "Contents" / "Resources" / self.info(self.app)["CFBundleIconFile"]
+        self.assertEqual(icon.read_bytes()[:4], b"icns")
+        self.assertNotIn("CFBundleIconFile", self.info(self.extension))
 
     def test_identifiers_fit_together(self):
         app, extension = self.info(self.app), self.info(self.extension)

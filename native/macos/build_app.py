@@ -26,6 +26,7 @@ ROOT = HERE.parent.parent
 APP = "AirSub Camera"
 BUNDLE_ID = "io.github.saeroun-ai.airsub.camera"
 PROGRAM, EXTENSION = "airsub-camera", "airsub-camera-extension"
+ICON = "airsub.icns"
 # Sink streams, which airsub sends its pictures to, came with this version.
 MINIMUM_MACOS = "12.3"
 INSTALL = "com.apple.developer.system-extension.install"
@@ -73,6 +74,7 @@ def app_info(names, version, build):
     return common_info(version, build) | {
         "CFBundleDisplayName": APP,
         "CFBundleExecutable": PROGRAM,
+        "CFBundleIconFile": ICON,
         "CFBundleIdentifier": names.app,
         "CFBundleName": APP,
         "CFBundlePackageType": "APPL",
@@ -146,6 +148,7 @@ def assemble(app, binaries, names, version, build, profile=None):
     resources.mkdir()
     for name in ("LICENSE", "NOTICE.md"):
         shutil.copy(ROOT / name, resources / name)
+    shutil.copy(ROOT / "assets" / ICON, resources / ICON)
     if profile:
         shutil.copyfile(profile, contents / "embedded.provisionprofile")
     return extension

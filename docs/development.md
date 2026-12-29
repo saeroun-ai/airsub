@@ -12,7 +12,7 @@ You need Rust 1.89 or later. The code uses edition 2024.
 | --- | --- |
 | Fedora | `sudo dnf install gcc pkgconf-pkg-config alsa-lib-devel` |
 | Ubuntu, Debian | `sudo apt install build-essential pkg-config libasound2-dev` |
-| Windows | MSVC build tools or MinGW-w64 |
+| Windows | MSVC build tools with a Windows SDK, or MinGW-w64 |
 | macOS | Xcode command line tools (`xcode-select --install`) |
 
 ```sh
@@ -26,6 +26,26 @@ The PipeWire output on Linux loads its library at run time, so PipeWire is not n
 The unpacked source archive of a release includes its dependencies. There, `cargo build --frozen --release` works offline. [DISTRIBUTING.md](../DISTRIBUTING.md) describes how releases are made.
 
 Korean and Japanese subtitles need fonts for those languages. Windows and macOS include them. On Linux, Noto Sans CJK is recommended.
+
+### Icon
+
+`build.rs` puts `assets/airsub.ico` into `airsub.exe` with the resource compiler of the toolchain. That is `rc.exe` from the Windows SDK or `windres` from MinGW-w64. To build for an MSVC target on another system, you need `llvm-rc`. If the resource compiler is missing, a debug build or `cargo check` only prints a warning, but a release build fails. Other targets need none of these tools.
+
+The position editor shows the icon in its window on Windows and X11, and in the Dock on macOS. The overlay has no icon. The pictures are part of the program, so it needs no files next to it.
+
+### Add airsub to the application menu on Linux
+
+This is optional. On Wayland, the position editor only has its icon after this step. Run the commands in an unpacked Linux release. In a source tree, build airsub first and use `target/release/airsub` in the first command.
+
+```sh
+install -Dm755 airsub ~/.local/bin/airsub
+install -Dm644 assets/airsub.desktop ~/.local/share/applications/airsub.desktop
+install -Dm644 assets/airsub.svg ~/.local/share/icons/hicolor/scalable/apps/airsub.svg
+```
+
+`~/.local/bin` must be in the `PATH` of your desktop session. The menu entry runs airsub in a terminal, where `Ctrl+C` ends it. You may have to log in again before the entry and the icon appear. To undo this, delete the three files.
+
+### Virtual camera
 
 The virtual camera needs separate setup on each system.
 
@@ -136,6 +156,8 @@ The platform guides record what has been tested and what has not. If you use Win
 | `src/demo.rs` | Scripted subtitles for `--demo` |
 | `tests/` | Command line tests, and translation tests with a local HTTP server |
 | `native/windows/`, `native/macos/` | Camera components that other programs or the system load |
+| `assets/` | Icon for each platform, Windows resource script and Linux desktop entry |
+| `build.rs` | Puts the icon into `airsub.exe` |
 | `scripts/package-release.py` | Release archives |
 
 ## How it works

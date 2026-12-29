@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=airsub
+GenericName=Live Captions
+Comment=Show live captions on the screen and in video calls
+Exec=airsub
+Icon=airsub
+Terminal=true
+Categories=Utility;Accessibility;
+Keywords=subtitles;captions;speech;translation;
+StartupWMClass=airsub
+Actions=position;
+
+[Desktop Action position]
+Name=Move the Subtitles
+Exec=airsub position screen

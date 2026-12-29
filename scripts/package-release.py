@@ -29,10 +29,11 @@ LICENSE_ID = "GPL-3.0-or-later"
 
 # The only files that are ever packaged. Any other file inside SOURCE_DIRS is an error, so that
 # neither a needed file is dropped nor a private one shipped unnoticed.
-SOURCE_DIRS = ("src", "tests", "scripts", "LICENSES", "docs", "native")
+SOURCE_DIRS = ("src", "tests", "scripts", "LICENSES", "assets", "docs", "native")
 SOURCES = (  # Each has to match something.
     "Cargo.toml",
     "Cargo.lock",
+    "build.rs",
     "README.md",
     "DISTRIBUTING.md",
     "config.example.toml",
@@ -43,6 +44,12 @@ SOURCES = (  # Each has to match something.
     "LICENSES/mingw-w64.txt",
     "LICENSES/supplemental.txt",
     "LICENSES/tinyasr-EXCEPTION.md",
+    "assets/airsub.desktop",
+    "assets/airsub.icns",
+    "assets/airsub.ico",
+    "assets/airsub.png",
+    "assets/airsub.rc",
+    "assets/airsub.svg",
     "docs/camera-linux.md",
     "docs/camera-macos.md",
     "docs/camera-windows.md",
@@ -69,8 +76,17 @@ OPTIONAL_SOURCES = (
 )
 # What cargo writes when somebody builds a native crate in place. Never packaged, like __pycache__.
 BUILD_DIRS = ("native/macos/target", "native/windows/target")
-BINARY_DOCS = ("README.md", "config.example.toml", "LICENSE", "NOTICE.md", "DISTRIBUTING.md")
+BINARY_DOCS = (
+    "README.md",
+    "assets/airsub.svg",  # Shown in README.md.
+    "config.example.toml",
+    "LICENSE",
+    "NOTICE.md",
+    "DISTRIBUTING.md",
+)
 BINARY_DOC_DIRS = ("LICENSES", "docs")
+# Belongs into the application menu of a Linux desktop, together with airsub.svg. See docs/development.md.
+DESKTOP_ENTRY = "assets/airsub.desktop"
 
 # The camera parts that other programs load are crates of their own, each with its own Cargo.lock.
 APP = "Cargo.toml"
@@ -388,8 +404,10 @@ def package_binary(name, version, target, stage, work, out, source, rustc, sysro
         (folder / "camera").mkdir()
         for path in (binaries[1], *sorted((stage / CAMERA_WINDOWS).parent.glob("*.ps1"))):
             shutil.copy(path, folder / "camera")
-    for doc in BINARY_DOCS:
-        shutil.copy(stage / doc, folder)
+    for doc in (*BINARY_DOCS, DESKTOP_ENTRY) if "linux" in target else BINARY_DOCS:
+        copy = folder / doc
+        copy.parent.mkdir(exist_ok=True)
+        shutil.copy(stage / doc, copy)
     for docs in BINARY_DOC_DIRS:
         shutil.copytree(stage / docs, folder / docs)
     notices, review = third_party_notices(stage, target)

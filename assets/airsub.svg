@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>airsub</title>
+  <defs>
+    <clipPath id="tile">
+      <path d="M256 16C364 16 418 16 457 55S496 148 496 256 496 418 457 457 364 496 256 496 94 496 55 457 16 364 16 256 16 94 55 55 148 16 256 16Z"/>
+    </clipPath>
+    <clipPath id="hull">
+      <path d="M102 269C102 202 165 166 257 166H346C414 166 459 207 459 271S410 382 302 382H267C161 382 102 340 102 269Z"/>
+    </clipPath>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#248BFF"/>
+      <stop offset="1" stop-color="#65D5FF"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#FFDF44"/>
+      <stop offset="1" stop-color="#FFBC0F"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="url(#sky)"/>
+    <path fill="#E8F7FF" d="M-8 415Q40 394 81 425C123 403 170 419 194 450Q245 433 274 466C302 432 342 418 388 425C413 381 467 364 516 378V516H-8Z"/>
+  </g>
+  <g transform="translate(8 13) rotate(-8 256 269)">
+    <g fill="url(#sun)" transform="rotate(9 64 270) translate(0 27) scale(1 .9)">
+      <path d="M60 269C43 247 32 234 32 213C32 194 42 186 56 188C78 191 75 217 69 241L66 269Z"/>
+      <path d="M64 268C54 300 43 346 70 352C86 355 96 343 96 327C96 310 80 289 69 268Z"/>
+    </g>
+    <rect x="42" y="248" width="75" height="43" rx="21" fill="#FF791C"/>
+    <path fill="#FFA720" d="M157 194C90 212 72 242 72 270S94 326 155 347L163 226Z"/>
+    <path fill="url(#sun)" d="M267 166V121Q267 69 321 69H346V121H327Q317 121 317 131V166Z"/>
+    <ellipse cx="347" cy="95" rx="23" ry="33" fill="#FFA720"/>
+    <ellipse cx="350" cy="95" rx="15" ry="24" fill="#10273F"/>
+    <rect x="226" y="144" width="124" height="68" rx="34" fill="#FF821C"/>
+    <g clip-path="url(#hull)">
+      <rect x="100" y="165" width="364" height="220" fill="url(#sun)"/>
+      <path fill="#FF841A" d="M91 296C123 323 178 334 251 334H330Q430 334 466 296V400H91Z"/>
+    </g>
+    <rect x="172" y="198" width="257" height="124" rx="62" fill="#10273F"/>
+    <path d="M217 240H382M217 280H326" fill="none" stroke="#FFFEF7" stroke-width="22" stroke-linecap="round"/>
+  </g>
+</svg>

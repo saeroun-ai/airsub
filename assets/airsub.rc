@@ -1,0 +1,2 @@
+// Compiled by build.rs. src/editor/icon.rs loads the icon by this number.
+1 ICON "airsub.ico"

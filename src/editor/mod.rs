@@ -1,6 +1,7 @@
 //! `airsub position`: a window with a small picture of the screen or the camera in which the subtitle can be dragged to its
 //! place. Unlike the overlay, it is an ordinary window. The settings file changes only when the user saves.
 
+mod icon;
 mod view;
 
 use std::num::NonZeroU32;
@@ -107,6 +108,7 @@ impl Open {
             .with_title("airsub: subtitle position")
             .with_inner_size(LogicalSize::new(960.0, 700.0))
             .with_min_inner_size(LogicalSize::new(480.0, 360.0));
+        let attributes = icon::add(attributes, event_loop);
         let window = Rc::new(event_loop.create_window(attributes)?);
         let context = Context::new(window.clone()).map_err(drawing_failed)?;
         let surface = Surface::new(&context, window.clone()).map_err(drawing_failed)?;

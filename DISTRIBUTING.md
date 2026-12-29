@@ -17,8 +17,8 @@ To build for another target, first install its Rust target and a linker for it. 
 
 | File | Contents | Publish |
 | --- | --- | --- |
-| `airsub-<version>-source.tar.gz` | App and camera source, source for all dependencies (`vendor/`), installation scripts, offline build configuration | Required |
-| `airsub-<version>-<target>.tar.gz` or `.zip` | Executable built from the source above, user manual (`README.md`) and its picture, English technical guides (`docs/`), on Linux a desktop entry (`assets/airsub.desktop`), licenses and notices, source information (`SOURCE.txt`) | Required |
+| `airsub-<version>-source.tar.gz` | App and camera source, user guides and logo, source for all dependencies (`vendor/`), installation scripts, offline build configuration | Required |
+| `airsub-<version>-<target>.tar.gz` or `.zip` | Executable built from the source above, user guides in Korean (`README.md`), Japanese (`README.ja.md`) and English (`README.en.md`), the logo they show (`assets/airsub.svg`), English technical guides (`docs/`), on Linux a desktop entry (`assets/airsub.desktop`), licenses and notices, source information (`SOURCE.txt`) | Required |
 | `SHA256SUMS` | Checksums of the archives | Recommended |
 | `REVIEW.txt` | Items for a person to check. Not created if there are none. | No |
 

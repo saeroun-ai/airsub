@@ -6,7 +6,7 @@ Edit this file for shared project instructions. Keep `AGENTS.md` as a relative s
 
 ## Where documentation belongs
 
-- [README.md](README.md) is for people using the app. Keep the Korean, Japanese and English sections in that order. Update all three together when a command, default or setup step changes. Keep the examples equivalent and runnable.
+- The user guides are [Korean](README.md) (default), [Japanese](README.ja.md) and [English](README.en.md). Keep the centered icon and language links in the same order in each guide, with the current language in bold. Update all three together when a command, default or setup step changes. Keep the examples equivalent and runnable.
 - Write developer documentation in English. Put build prerequisites, architecture, model verification and testing in [the development guide](docs/development.md). Keep platform setup and diagnostics in the camera guides below, and release instructions in [DISTRIBUTING.md](DISTRIBUTING.md).
 - Keep CLI help and diagnostics in English. Check `src/main.rs`, `src/config.rs`, `config.example.toml` and `tests/cli.rs` together when changing options. The example file also supplies the initial user configuration.
 

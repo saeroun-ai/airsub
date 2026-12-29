@@ -30,11 +30,12 @@ LICENSE_ID = "GPL-3.0-or-later"
 # The only files that are ever packaged. Any other file inside SOURCE_DIRS is an error, so that
 # neither a needed file is dropped nor a private one shipped unnoticed.
 SOURCE_DIRS = ("src", "tests", "scripts", "LICENSES", "assets", "docs", "native")
+USER_GUIDES = ("README.md", "README.ja.md", "README.en.md")  # They link to each other, so ship all.
 SOURCES = (  # Each has to match something.
     "Cargo.toml",
     "Cargo.lock",
     "build.rs",
-    "README.md",
+    *USER_GUIDES,
     "DISTRIBUTING.md",
     "config.example.toml",
     "LICENSE",
@@ -77,8 +78,8 @@ OPTIONAL_SOURCES = (
 # What cargo writes when somebody builds a native crate in place. Never packaged, like __pycache__.
 BUILD_DIRS = ("native/macos/target", "native/windows/target")
 BINARY_DOCS = (
-    "README.md",
-    "assets/airsub.svg",  # Shown in README.md.
+    *USER_GUIDES,
+    "assets/airsub.svg",  # Shown in the user guides.
     "config.example.toml",
     "LICENSE",
     "NOTICE.md",

@@ -1,6 +1,6 @@
 # Developing airsub
 
-This guide is for people who build, test or change airsub. For everyday use, see the [README](../README.md). [`config.example.toml`](../config.example.toml) lists every setting with its default.
+This guide is for people who build, test or change airsub. For everyday use, see the [user guide](../README.en.md). [`config.example.toml`](../config.example.toml) lists every setting with its default.
 
 airsub is written in Rust. It draws its windows, text and backgrounds on the CPU and does not use a webview.
 

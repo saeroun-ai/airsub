@@ -1,0 +1,48 @@
+# The "AirSub Camera" app: a CoreMediaIO camera extension and the small program that turns it on and off.
+# Separate from airsub itself, which only sends frames to the camera. See docs/camera-macos.md.
+[package]
+name = "airsub-camera"
+version = "0.1.0"
+license = "GPL-3.0-or-later"
+edition = "2024"
+rust-version = "1.89"
+description = "AirSub Camera: the macOS virtual camera of airsub"
+repository = "https://github.com/saeroun-ai/airsub"
+publish = false
+
+# Not a member of a workspace: it has its own Cargo.lock.
+[workspace]
+
+[[bin]]
+name = "airsub-camera"
+path = "src/setup/main.rs"
+
+[[bin]]
+name = "airsub-camera-extension"
+path = "src/extension/main.rs"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+dispatch2 = "0.3"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = [
+    "std",
+    "NSAlert",
+    "NSApplication",
+    "NSButton",
+    "NSControl",
+    "NSResponder",
+    "NSRunningApplication",
+    "NSView",
+] }
+objc2-core-foundation = "0.3"
+objc2-core-media = "0.3"
+objc2-core-media-io = "0.3"
+objc2-core-video = "0.3"
+objc2-foundation = "0.3"
+objc2-system-extensions = "0.3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

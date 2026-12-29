@@ -1,0 +1,122 @@
+[package]
+name = "airsub"
+version = "0.1.0"
+license = "GPL-3.0-or-later"
+edition = "2024"
+rust-version = "1.89"
+description = "Ultralight live streaming subtitles: local ASR, optional translation, click-through native overlay"
+repository = "https://github.com/saeroun-ai/airsub"
+publish = false
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4.6", features = ["derive"] }
+cosmic-text = "0.19"
+cpal = "0.18"
+crossbeam-channel = "0.5"
+ctrlc = { version = "3.5", features = ["termination"] }
+directories = "6"
+flate2 = "1"
+log = { version = "0.4", features = ["std"] }
+rubato = "5.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha1 = "0.11"
+sha2 = "0.11"
+tempfile = "3"
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd"] }
+# Pinned: the models that `airsub models download` installs are the ones that belong to this version.
+tinyasr = "=0.1.0"
+tokio = { version = "1", features = ["rt", "sync", "time", "macros"] }
+toml = "1"
+# Writes positions into the settings file and leaves the rest of it alone, comments included.
+toml_edit = "0.25"
+
+# Linux uses rustls; Windows and macOS use the TLS stack that ships with the OS.
+[target.'cfg(target_os = "linux")'.dependencies]
+reqwest = { version = "0.13", default-features = false, features = ["json", "system-proxy", "rustls"] }
+smithay-client-toolkit = { version = "0.21", default-features = false, features = ["calloop"] }
+# The overlay uses X11 only; the position editor is an ordinary window and also runs on Wayland itself.
+winit = { version = "0.30.13", default-features = false, features = [
+    "rwh_06",
+    "x11",
+    "wayland",
+    "wayland-dlopen",
+    "wayland-csd-adwaita-notitle",
+] }
+x11rb = { version = "0.13", features = ["dl-libxcb", "shape"] }
+# Pinned: overlay/x11.rs relies on how this version's X11 backend treats the byte that its API reserves.
+softbuffer = { version = "=0.4.8", default-features = false, features = [
+    "x11",
+    "x11-dlopen",
+    "wayland",
+    "wayland-dlopen",
+] }
+# The camera: V4L2 system calls, and libpipewire opened at run time, so that neither is needed to build or to start.
+libc = "0.2"
+zune-jpeg = "0.5"
+
+[target.'cfg(any(target_os = "windows", target_os = "macos"))'.dependencies]
+reqwest = { version = "0.13", default-features = false, features = ["json", "system-proxy", "native-tls"] }
+winit = { version = "0.30.13", default-features = false, features = ["rwh_06"] }
+# Only for the position editor.
+softbuffer = { version = "=0.4.8", default-features = false }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Media_MediaFoundation",
+    "Win32_Security_Authorization",
+    "Win32_Security_Cryptography",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_IO",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Pipes",
+    "Win32_System_Registry",
+    "Win32_System_RemoteDesktop",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = "0.6"
+dispatch2 = "0.3"
+objc2 = "0.6"
+objc2-app-kit = "0.3"
+objc2-av-foundation = { version = "0.3", default-features = false, features = [
+    "std",
+    "AVCaptureDevice",
+    "AVCaptureInput",
+    "AVCaptureOutputBase",
+    "AVCaptureSession",
+    "AVCaptureVideoDataOutput",
+    "AVMediaFormat",
+    "block2",
+    "dispatch2",
+    "objc2-core-foundation",
+    "objc2-core-media",
+] }
+objc2-core-foundation = "0.3"
+objc2-core-graphics = "0.3"
+objc2-core-media = "0.3"
+objc2-core-media-io = "0.3"
+objc2-core-video = "0.3"
+objc2-foundation = "0.3"
+objc2-quartz-core = "0.3"
+
+[dev-dependencies]
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd", "png-format"] }
+tokio = { version = "1", features = ["io-util", "net", "test-util"] }
+
+# The int4 kernels are unusably slow without optimization, also in dev builds.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

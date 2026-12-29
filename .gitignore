@@ -1,0 +1,52 @@
+# Cargo output (keep all three Cargo.lock files)
+/target/
+/native/*/target/
+
+# Local release packages and native binaries
+/dist/
+/airsub-*-source.tar.gz
+/airsub-*-linux-*.tar.gz
+/airsub-*-windows-*.zip
+*.exe
+*.dll
+*.pdb
+*.app/
+*.systemextension/
+*.dSYM/
+
+# Local AirSub data, incomplete downloads and test captures
+.airsub/
+.airsub-*.part
+/models/
+*.tzf
+*.tzf.gz
+*.onnx
+*.wav
+*.yuv
+*.pcm
+
+# Personal settings, API credentials and signing material
+/config.toml
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.cer
+*.mobileprovision
+*.provisionprofile
+
+# Machine-local agent settings and worktrees
+/.claude/settings.local.json
+/.claude/worktrees/
+/CLAUDE.local.md
+
+# Diagnostics, Python caches and OS metadata
+*.log
+*.dmp
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

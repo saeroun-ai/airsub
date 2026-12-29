@@ -1,0 +1,133 @@
+# airsub 설정입니다. 모든 항목은 생략할 수 있고, 아래 값이 기본값입니다.
+#
+# 기본 위치
+#   Linux, macOS  ~/.airsub/config.toml
+#   Windows       %USERPROFILE%\.airsub\config.toml
+# 파일이 없으면 처음 실행할 때 이 내용으로 만듭니다. 이미 있는 파일은 바꾸지 않습니다.
+# 다른 위치의 파일은 `airsub --config <경로>`로 지정합니다.
+
+[audio]
+# ""이면 시스템 기본 마이크. `airsub --list-devices`에 나온 ID나 이름의 일부를 적습니다.
+device = ""
+
+[asr]
+# 음성 인식 모델(.tzf). `airsub models download ko`로 받고 `airsub models list`로 확인합니다.
+#   파일 이름만 적으면   .airsub/models/asr/ 안의 파일
+#   폴더까지 적으면      절대 경로, 또는 이 설정 파일을 기준으로 한 상대 경로. 예: "./my.tzf"
+#   ""이면              ko.tzf. 이전 버전의 데이터 폴더에 models/model.tzf가 있으면 그 파일
+model = "ko.tzf"
+# 음성 구간을 찾는 Silero VAD v5/v6. 경로 규칙은 같고, 이름만 적으면 .airsub/models/vad/ 안의 파일입니다.
+vad_model = "silero_vad.onnx"
+# 인식할 언어 코드. 예: ["ko"]. []이면 모델이 지원하는 모든 언어.
+# 언어를 여러 개 두면 재인식 비용이 언어 수만큼 늘어납니다.
+languages = []
+threads = 2
+# 1이면 가장 빠르고, 클수록 정확하지만 느립니다.
+beam = 4
+# 사양이 낮은 PC에서 재인식 횟수를 줄입니다.
+low_cpu = false
+# 말소리가 없으면 인식기를 멈춰 CPU를 아낍니다.
+skip_silence = true
+
+[translate]
+# "none" | "openai" | "ollama" | "deepl"
+# "none"이면 네트워크를 전혀 쓰지 않습니다.
+provider = "none"
+target = "en"
+# ""이면 번역 서비스가 원문 언어를 판단합니다.
+source = ""
+# ""이면 서비스별 기본 주소.
+#   openai  https://api.openai.com/v1
+#   ollama  http://127.0.0.1:11434/v1
+#   deepl   키가 ":fx"로 끝나면 api-free.deepl.com, 아니면 api.deepl.com
+base_url = ""
+# openai와 ollama에서 필수. 예: "gemma3:4b"
+model = ""
+# API 키가 들어 있는 환경 변수의 "이름"입니다. 키 자체를 적지 마세요.
+# ""이면 공식 주소(api.openai.com, api.deepl.com, api-free.deepl.com)에만 각각 OPENAI_API_KEY와 DEEPL_API_KEY를 씁니다.
+# base_url이 다른 서버이면 키를 보내지 않으므로, 키가 필요한 서버는 여기에 변수 이름을 적습니다. deepl은 반드시 적어야 합니다.
+api_key_env = ""
+# 지정하지 않으면 보내지 않습니다. 일부 모델은 이 값을 거부합니다.
+# temperature = 0.0
+timeout_ms = 5000
+# 동시에 보내는 확정 문장 번역 요청 수
+max_in_flight = 2
+# 아직 말하는 중인 문장도 번역합니다. 요청이 크게 늘어납니다.
+partials = false
+# 문장이 이 시간 동안 바뀌지 않으면 번역을 요청합니다.
+partial_debounce_ms = 400
+
+[output]
+# 자막을 내보낼 곳. 둘 다 켤 수 있습니다. `airsub --output screen|camera|both`로 실행할 때만 바꿀 수도 있습니다.
+# 화면 위 오버레이
+screen = true
+# OBS와 화상 회의에서 고르는 가상 카메라 "AirSub Camera". true로 바꾸기 전에는 카메라를 건드리지 않습니다.
+camera = false
+
+[overlay]
+# "auto" | "windows" | "macos" | "wayland" | "x11"
+backend = "auto"
+# ""이면 주 모니터. 순번(0부터)이나 이름의 일부를 적습니다.
+monitor = ""
+# 화면에 남겨 둘 최근 문장 수. 원문과 번역이 한 쌍으로 셉니다.
+max_lines = 2
+# 모니터 크기에 대한 비율
+max_width = 0.8
+max_height = 0.4
+# 자막 상자의 위치. 마우스로 끌어서 정하려면 `airsub position screen`을 실행하세요.
+#   0.0은 왼쪽(위쪽) 끝, 0.5는 가운데, 1.0은 오른쪽(아래쪽) 끝입니다. 자막 크기가 바뀌어도 화면 밖으로 나가지 않습니다.
+#   position_y가 "margin_top"이면 화면 위에서 margin_top만큼 내려온 곳입니다.
+position_x = 0.5
+position_y = "margin_top"
+margin_top = 24.0
+# 원문과 번역 중 보여 줄 것. 원문을 끄려면 번역이 켜져 있어야 합니다.
+show_original = true
+show_translation = true
+# 새 자막이 없으면 이 시간 뒤에 사라집니다.
+hold_ms = 6000
+fade_ms = 400
+
+[camera]
+# "default"는 시스템의 기본 카메라, "test"는 카메라 없이 쓰는 시험 화면입니다.
+# 다른 카메라는 `airsub --list-cameras`에 나온 ID나 이름을 적습니다.
+device = "default"
+# "auto"는 운영체제에 맞는 가상 카메라입니다. 처음 한 번 준비가 필요합니다(docs/camera-*.md).
+#   Linux    "auto"는 "v4l2"와 같고, 이름이 "AirSub Camera"인 v4l2loopback 장치를 찾습니다.
+#            "/dev/videoN"은 장치를 직접 고릅니다. "pipewire"는 PipeWire 카메라를 읽는 프로그램에서만 보입니다.
+#            "v4l2+pipewire"는 두 곳에 함께 보냅니다. V4L2 앱 하나와 PipeWire 앱 하나를 동시에 쓸 때 고르세요.
+#   Windows  "auto"는 Windows 11에서 "mf", Windows 10에서 "directshow"입니다.
+# "auto"가 아닌 값을 적으면 그것만 쓰고, 안 되면 오류로 끝납니다.
+output = "auto"
+# 가로와 세로는 짝수. 예: 1920, 1080, 60
+width = 1280
+height = 720
+fps = 30
+show_original = true
+show_translation = true
+# [overlay]의 위치와 같은 방식이고 서로 영향을 주지 않습니다. 마우스로 정하려면 `airsub position camera`를 실행하세요.
+position_x = 0.5
+position_y = 0.95
+# 카메라 화면 크기에 대한 비율
+max_width = 0.9
+max_height = 0.4
+# [style]의 크기에 곱합니다. 1.0이면 세로 720픽셀 화면이 기준이며, 해상도를 바꿔도 비율은 그대로입니다.
+text_scale = 1.0
+
+[style]
+# ""이면 시스템 기본 산세리프. 없는 글자는 설치된 다른 글꼴에서 가져옵니다.
+font_family = ""
+font_weight = 600
+# 크기는 논리 픽셀이며 모니터 배율이 곱해집니다.
+font_size = 30.0
+translation_font_size = 26.0
+line_height = 1.3
+# "#RRGGBB" 또는 "#RRGGBBAA"(마지막 두 자리는 불투명도)
+text_color = "#FFFFFF"
+translation_color = "#FFE27A"
+background_color = "#00000096"
+corner_radius = 14.0
+padding = 16.0
+stroke_color = "#000000E6"
+stroke_width = 1.5
+shadow_color = "#0000008C"
+shadow_offset = 2.0
